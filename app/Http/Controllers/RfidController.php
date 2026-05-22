@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\RfidCard;
 use App\Models\Locker;
+use App\Models\ActivityLog;
 
 class RfidController extends Controller
 {
@@ -22,10 +23,19 @@ class RfidController extends Controller
             if ($locker->status == 'kosong') {
                 $locker->update(['status' => 'terisi', 'last_uid' => $uid]);
                 $msg = 'Loker Berhasil Terisi';
+                $action = 'Mengunci';
             } else {
                 $locker->update(['status' => 'kosong', 'last_uid' => null]);
                 $msg = 'Loker Telah Dikosongkan';
+                $action = 'Membuka';
             }
+
+            ActivityLog::create([
+                'uid_card' => $uid,
+                'student_name' => $card->name ?? 'Siswa',
+                'locker_label' => $locker->label,
+                'action' => $action
+            ]);
 
             return response()->json(['status' => 'OK', 'message' => $msg]);
         }
