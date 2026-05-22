@@ -25,17 +25,20 @@ class WebController extends Controller
         $card = RfidCard::where('uid', $uid)->first();
 
         if ($card && $card->status) {
-            $locker = Locker::firstOrCreate(
-                ['id' => 1],
-                ['label' => 'Loker Utama']
-            );
+            $bookedLocker = Locker::where('last_uid', $uid)->first();
 
-            if ($locker->status == 'kosong') {
-                $locker->update(['status' => 'terisi', 'last_uid' => $uid]);
-                return redirect()->route('scan.page')->with('success', 'Akses Diterima: Loker Berhasil Terisi!');
+            if ($bookedLocker) {
+                $bookedLocker->update(['status' => 'kosong', 'last_uid' => null]);
+                return redirect()->route('scan.page')->with('success', 'Akses Diterima: ' . $bookedLocker->label . ' Telah Dikosongkan!');
             } else {
-                $locker->update(['status' => 'kosong', 'last_uid' => null]);
-                return redirect()->route('scan.page')->with('success', 'Akses Diterima: Loker Telah Dikosongkan!');
+                $emptyLocker = Locker::where('status', 'kosong')->first();
+
+                if ($emptyLocker) {
+                    $emptyLocker->update(['status' => 'terisi', 'last_uid' => $uid]);
+                    return redirect()->route('scan.page')->with('success', 'Akses Diterima: ' . $emptyLocker->label . ' Berhasil Terisi!');
+                } else {
+                    return redirect()->route('scan.page')->with('error', 'Akses Ditolak: Semua loker sudah penuh!');
+                }
             }
         }
 

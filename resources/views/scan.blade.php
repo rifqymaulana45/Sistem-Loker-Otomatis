@@ -36,6 +36,7 @@
 
             <form action="{{ route('scan.process') }}" method="POST" id="rfidForm">
                 @csrf
+
                 <input type="text" name="uid" id="rfidInput" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-center text-xl tracking-widest text-indigo-400 font-mono focus:outline-none focus:border-indigo-500" placeholder="Menunggu Scan..." autocomplete="off">
             </form>
 
@@ -46,29 +47,27 @@
         Sistem Siap Menerima Input USB Reader
     </div>
 
-    <script>
-        const rfidInput = document.getElementById('rfidInput');
-        const rfidForm = document.getElementById('rfidForm');
+   <script>
+    const rfidInput = document.getElementById('rfidInput');
+    const rfidForm = document.getElementById('rfidForm');
 
-        // Memaksa kolom input agar selalu aktif (fokus) meskipun user klik di luar halaman
-        window.onload = function() {
-            rfidInput.focus();
-        };
-        document.addEventListener('click', function() {
-            rfidInput.focus();
-        });
+    // Pastikan kursor langsung fokus ke input saat halaman dimuat
+    window.onload = function() {
+        rfidInput.focus();
+    };
+    
+    document.addEventListener('click', function() {
+        rfidInput.focus();
+    });
 
-        // Deteksi input otomatis dari USB Reader. Begitu selesai mengetik nomor, langsung kirim data
-        rfidInput.addEventListener('input', function() {
-            // Beri jeda sedikit agar seluruh digit angka terketik sempurna sebelum disubmit
-            clearTimeout(this.delay);
-            this.delay = setTimeout(function() {
-                if(rfidInput.value.trim() !== "") {
-                    rfidForm.submit();
-                }
-            }, 300);
-        });
-    </script>
+    // Otomatis submit tanpa enter jika panjang karakter sudah pas
+    rfidInput.addEventListener('input', function() {
+        // Ubah angka 8 di bawah ini sesuai dengan jumlah digit kartu pelajar / UID kamu nanti
+        if (this.value.length === 8) {
+            rfidForm.submit();
+        }
+    });
+</script>
 
 </body>
 </html>
