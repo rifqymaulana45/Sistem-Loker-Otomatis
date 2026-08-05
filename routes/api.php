@@ -17,4 +17,4 @@ Route::post('/scan', function (Request $request) {
         'status' => 'DENIED',
         'message' => 'Kartu tidak terdaftar'
     ]);
-});
+}); 
